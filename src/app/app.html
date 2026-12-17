@@ -1,0 +1,21 @@
+<div class="app-shell">
+  <!-- Общая шапка: логотип, имя пользователя и кнопка выхода. -->
+  <header class="site-header">
+    <div class="container-fluid shell-width d-flex align-items-center justify-content-between gap-3">
+      <a class="brand" routerLink="/">
+        <span class="brand-icon"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M7 13v6M12 8v16M17 4v24M22 9v14M27 13v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>
+        <span>Аудиохранилка</span>
+      </a>
+      <nav class="d-flex align-items-center gap-3" aria-label="Основное меню">
+        @if (auth.isAuthenticated()) {
+          <span class="header-user d-none d-sm-inline"><i class="bi bi-person-circle me-2"></i>{{ auth.username() }}</span>
+          <button class="btn btn-sm btn-outline-secondary logout" (click)="auth.logout()">Выйти <i class="bi bi-box-arrow-right ms-1"></i></button>
+        }
+      </nav>
+    </div>
+  </header>
+  <!-- Здесь роутер показывает страницу входа или медиатеку. -->
+  <main class="flex-grow-1"><router-outlet /></main>
+  <!-- Подвал отображается на обеих страницах. -->
+  <footer class="site-footer"><div class="shell-width container-fluid d-flex justify-content-between flex-wrap gap-2"><span>Голиков Владислав АС-23-04</span></div></footer>
+</div>

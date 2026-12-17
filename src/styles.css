@@ -1,0 +1,271 @@
+body {
+    font: 14px Arial, sans-serif;
+}
+
+.app-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.shell-width {
+    max-width: 1100px;
+    margin: auto;
+    padding: 0 20px;
+}
+
+.site-header,
+.site-footer {
+    padding: 15px 0;
+    background: #f8f9fa;
+    border-bottom: 1px solid #ddd;
+}
+
+.site-header>div {
+    width: 100%;
+}
+
+.site-footer {
+    border-top: 1px solid #ddd;
+    border-bottom: 0;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: inherit;
+    font-size: 18px;
+    text-decoration: none;
+}
+
+.brand-icon svg {
+    width: 27px;
+    height: 27px;
+    color: #0d6efd;
+}
+
+.brand small,
+.header-hint,
+.heading-dot,
+.eyebrow {
+    display: none;
+}
+
+.library-page {
+    padding-top: 30px;
+    padding-bottom: 30px;
+}
+
+.page-top {
+    margin-bottom: 25px;
+}
+
+.page-top h1 {
+    font-size: 28px;
+}
+
+.total-card,
+.library-panel,
+.audio-card {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.total-card {
+    padding: 10px;
+}
+
+.total-card small,
+.total-card b {
+    display: block;
+}
+
+.total-card em {
+    font-style: normal;
+}
+
+.total-icon {
+    float: left;
+    margin-right: 10px;
+    font-size: 24px;
+}
+
+.panel-heading {
+    padding: 20px;
+}
+
+.panel-heading h2 {
+    font-size: 20px;
+}
+
+.panel-heading p,
+.page-subtitle {
+    margin: 0;
+    color: #6c757d;
+}
+
+.toolbar {
+    padding: 0 20px 15px;
+}
+
+.search-box {
+    position: relative;
+    flex: 1;
+    min-width: 180px;
+    max-width: 400px;
+}
+
+.search-box i {
+    position: absolute;
+    left: 11px;
+    top: 8px;
+}
+
+.search-box input {
+    padding-left: 34px;
+}
+
+.filter-button,
+.view-switch {
+    border: 1px solid #ced4da;
+}
+
+.filter-indicator {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: #0d6efd;
+    border-radius: 50%;
+}
+
+.view-switch .selected {
+    background: #e9ecef;
+}
+
+.results-line {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 20px;
+    background: #f8f9fa;
+    color: #6c757d;
+}
+
+.audio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+    padding: 20px;
+}
+
+.audio-card {
+    padding: 15px;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.audio-card h3 {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+}
+
+.file-meta,
+.card-date,
+.library-footnote {
+    color: #6c757d;
+}
+
+.edit-button,
+.audio-table th button {
+    background: none;
+    border: 0;
+}
+
+.audio-table {
+    margin: 0;
+}
+
+.audio-table th,
+.audio-table td {
+    white-space: nowrap;
+}
+
+.audio-table tbody tr {
+    cursor: pointer;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 45px 20px;
+}
+
+.empty-icon {
+    font-size: 30px;
+}
+
+.library-footnote {
+    padding-top: 15px;
+}
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    background: #0006;
+}
+
+.filter-drawer {
+    position: fixed;
+    z-index: 1050;
+    inset: 0 0 0 auto;
+    width: min(360px, 100%);
+    background: white;
+    display: flex;
+    flex-direction: column;
+}
+
+.drawer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.drawer-head,
+.drawer-body,
+.drawer-actions {
+    padding: 20px;
+}
+
+.drawer-body {
+    flex: 1;
+}
+
+.modal {
+    z-index: 1050;
+}
+
+.auth-wrap {
+    max-width: 480px;
+    padding-top: 45px;
+    padding-bottom: 45px;
+}
+
+.auth-card {
+    padding: 25px;
+}
+
+.auth-switch {
+    margin-top: 20px;
+}
+
+.auth-switch button {
+    background: none;
+    border: 0;
+    color: #0d6efd;
+    text-decoration: underline;
+}

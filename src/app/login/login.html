@@ -1,0 +1,29 @@
+<div class="auth-wrap shell-width container-fluid">
+  <!-- Форма страницы авторизации используется и для входа, и для регистрации. -->
+  <div class="auth-card card">
+    <h1>{{ registerMode ? 'Регистрация' : 'Вход' }}</h1>
+    <p class="text-muted">{{ registerMode ? 'Создайте аккаунт для хранения аудио.' : 'Войдите в свою медиатеку.' }}</p>
+    <!-- Сообщения о результате запроса к серверу. -->
+    @if (error) { <div class="alert alert-danger" role="alert">{{ error }}</div> }
+    @if (message) { <div class="alert alert-success" role="status">{{ message }}</div> }
+    <!-- Поля имени и пароля с подсказками об ошибках валидации. -->
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label class="form-label" for="username">Имя пользователя</label>
+      <input id="username" class="form-control" formControlName="username" autocomplete="username"
+        [class.is-invalid]="form.controls.username.touched && form.controls.username.invalid">
+      @if (form.controls.username.touched && form.controls.username.invalid) { <div class="invalid-feedback d-block">
+        Укажите имя до 100 символов без пробелов по краям.</div> }
+      <label class="form-label mt-3" for="password">Пароль</label>
+      <input id="password" type="password" class="form-control" formControlName="password"
+        [attr.autocomplete]="registerMode ? 'new-password' : 'current-password'"
+        [class.is-invalid]="form.controls.password.touched && form.controls.password.invalid">
+      @if (form.controls.password.touched && form.controls.password.invalid) { <div class="invalid-feedback d-block">
+        Пароль должен содержать от 8 до 100 символов.</div> }
+      <button class="btn btn-primary mt-3" [disabled]="loading">{{ loading ? 'Подождите…' : registerMode ?
+        'Зарегистрироваться' : 'Войти' }}</button>
+    </form>
+    <!-- Переключение режима формы без перехода на отдельную страницу. -->
+    <div class="auth-switch">{{ registerMode ? 'Уже есть аккаунт?' : 'Нет аккаунта?' }} <button type="button"
+        (click)="toggle()">{{ registerMode ? 'Войти' : 'Зарегистрироваться' }}</button></div>
+  </div>
+</div>

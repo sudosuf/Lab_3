@@ -1,0 +1,177 @@
+<div class="container-fluid shell-width library-page">
+  <!-- Верхняя часть страницы медиатеки: заголовок слева и число файлов пользователя справа. -->
+  <div class="page-top d-flex justify-content-between flex-wrap gap-3 align-items-start">
+    <div>
+      <div class="eyebrow"><span class="eyebrow-dot"></span> ВАШЕ ПРОСТРАНСТВО / МЕДИАТЕКА</div>
+      <h1>Мои файлы<span class="heading-dot">.</span></h1>
+    </div>
+    <div class="total-card"><span class="total-icon"><i class="bi bi-collection-play"></i></span><span><small>Кол.файлов
+        </small><b>{{ loading || pageError ? '—' : files.length }} <em>файлов</em></b></span></div>
+  </div>
+  <!-- Основная панель с кнопкой добавления и настройками отображения. -->
+  <section class="library-panel" aria-label="Аудиофайлы">
+    <div class="panel-heading d-flex justify-content-between flex-wrap gap-3 align-items-center">
+      <div>
+        <div class="d-flex align-items-center gap-2">
+          <h2>Аудиофайлы</h2>
+        </div>
+      </div><button class="btn btn-primary add-button" (click)="openModal()"><i class="bi bi-plus-lg me-2"></i>Добавить
+        аудио</button>
+    </div>
+    <!-- Поиск, фильтр по дате и переключатель между карточками и таблицей. -->
+    <div class="toolbar d-flex gap-2 flex-wrap align-items-center">
+      <div class="search-box"><i class="bi bi-search"></i><input class="form-control" [(ngModel)]="search"
+          (ngModelChange)="updateVisible()" placeholder="Поиск по названию" aria-label="Поиск по названию"></div>
+      <button class="btn filter-button" (click)="openFilters()"><i class="bi bi-sliders2 me-2"></i>Фильтры @if (from ||
+        to) { <span class="filter-indicator"></span> }</button>
+      <div class="view-switch btn-group ms-auto" role="group" aria-label="Вид отображения"><button class="btn"
+          [class.selected]="view === 'grid'" (click)="view = 'grid'" aria-label="Плитки"
+          [attr.aria-pressed]="view === 'grid'"><i class="bi bi-grid-3x3-gap"></i></button><button class="btn"
+          [class.selected]="view === 'list'" (click)="view = 'list'" aria-label="Таблица"
+          [attr.aria-pressed]="view === 'list'"><i class="bi bi-list-ul"></i></button></div>
+    </div>
+    <div class="results-line"><span>{{ visible.length }} {{ visible.length === 1 ? 'ФАЙЛ' : 'ФАЙЛОВ' }} В
+        КОЛЛЕКЦИИ</span><span>Дважды нажмите на файл, чтобы изменить</span></div>
+    <!-- Состояния загрузки, ошибки и пустого списка. -->
+    @if (pageError) { <div class="alert alert-danger mx-4" role="alert">{{ pageError }} <button
+        class="btn btn-sm btn-outline-danger ms-2" (click)="load()">Повторить</button></div> }
+    @if (downloadError) { <div class="alert alert-danger mx-4" role="alert">{{ downloadError }}</div> }
+    @if (loading) { <div class="empty-state">
+      <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Загрузка...</span></div>
+    </div> }
+    @else if (visible.length === 0) { <div class="empty-state">
+      <div class="empty-icon"><i class="bi bi-music-note-list"></i></div>
+      <h3>{{ files.length ? 'Ничего не найдено' : 'Здесь пока тихо' }}</h3>
+      <p>{{ files.length ? 'Попробуйте изменить поиск или фильтры.' : 'Добавьте первый аудиофайл в свою медиатеку.' }}
+      </p>@if (!files.length) { <button class="btn btn-outline-primary" (click)="openModal()">Добавить аудио</button> }
+    </div> }
+    @else if (view === 'grid') {
+    <!-- Карточки файлов; двойное нажатие или кнопка открывают редактирование. -->
+    <div class="audio-grid">
+      @for (file of visible; track file.id) {
+      <article class="audio-card" (dblclick)="openModal(file)" tabindex="0" (keydown.enter)="openModal(file)"
+        [attr.aria-label]="'Редактировать ' + file.fileName">
+        <div class="card-top">
+          <div class="audio-icon"><i class="bi bi-music-note-beamed"></i></div><button class="edit-button"
+            (click)="openModal(file)" [attr.aria-label]="'Редактировать ' + file.fileName"><i
+              class="bi bi-three-dots"></i></button>
+        </div>
+        <h3 [title]="file.fileName">{{ file.fileName }}</h3>
+        <div class="file-meta">Аудиофайл <span>·</span> {{ file.sizeBytes / 1024 / 1024 | number:'1.2-2' }} МБ</div>
+        <div class="card-date"><i class="bi bi-clock me-2"></i>Изменён {{ file.updatedAt | date:'dd.MM.yyyy, HH:mm' }}
+        </div>
+        <!-- Кнопка не передаёт двойное нажатие карточке, чтобы не открыть редактор. -->
+        <button type="button" class="btn btn-sm btn-outline-primary mt-2" [disabled]="downloading.has(file.id)"
+          (click)="$event.stopPropagation(); download(file)" (dblclick)="$event.stopPropagation()"
+          (keydown.enter)="$event.stopPropagation()">
+          <i class="bi bi-download me-1"></i>{{ downloading.has(file.id) ? 'Скачивание…' : 'Скачать' }}</button>
+        <button type="button" class="btn btn-sm btn-outline-danger mt-2 ms-2" [attr.aria-label]="'Удалить ' + file.fileName"
+          (click)="$event.stopPropagation(); confirmDelete(file)" (dblclick)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()">
+          <i class="bi bi-trash me-1"></i>Удалить</button>
+      </article>
+      }
+    </div>
+    } @else {
+    <!-- Таблица тех же файлов: заголовки столбцов меняют сортировку. -->
+    <div class="table-responsive">
+      <table class="table align-middle audio-table">
+        <thead>
+          <tr>
+            <th><button (click)="setSort('fileName')">НАЗВАНИЕ <i class="bi bi-arrow-down-up"></i></button></th>
+            <th><button (click)="setSort('sizeBytes')">РАЗМЕР <i class="bi bi-arrow-down-up"></i></button></th>
+            <th><button (click)="setSort('uploadedAt')">ЗАГРУЖЕН <i class="bi bi-arrow-down-up"></i></button></th>
+            <th><button (click)="setSort('updatedAt')">ИЗМЕНЁН <i class="bi bi-arrow-down-up"></i></button></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (file of visible; track file.id) { <tr (dblclick)="openModal(file)" tabindex="0"
+            (keydown.enter)="openModal(file)">
+            <td>
+              <div class="d-flex align-items-center gap-3"><span class="table-icon"><i
+                    class="bi bi-music-note-beamed"></i></span><span class="table-name">{{ file.fileName }}</span></div>
+            </td>
+            <td>{{ file.sizeBytes / 1024 / 1024 | number:'1.2-2' }} МБ</td>
+            <td>{{ file.uploadedAt | date:'dd.MM.yyyy, HH:mm' }}</td>
+            <td>{{ file.updatedAt | date:'dd.MM.yyyy, HH:mm' }}</td>
+            <td><button type="button" class="btn btn-sm btn-outline-primary me-2" [disabled]="downloading.has(file.id)"
+                (click)="$event.stopPropagation(); download(file)" (dblclick)="$event.stopPropagation()"
+                (keydown.enter)="$event.stopPropagation()">
+                <i class="bi bi-download me-1"></i>{{ downloading.has(file.id) ? 'Скачивание…' : 'Скачать'
+                }}</button><button type="button" class="btn btn-sm btn-outline-danger me-2" [attr.aria-label]="'Удалить ' + file.fileName"
+                (click)="$event.stopPropagation(); confirmDelete(file)" (dblclick)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()"><i class="bi bi-trash me-1"></i>Удалить</button><button class="edit-button" (click)="openModal(file)"
+                [attr.aria-label]="'Редактировать ' + file.fileName"><i class="bi bi-three-dots"></i></button></td>
+          </tr> }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+</div>
+<!-- Подтверждение перед удалением файла из базы данных. -->
+@if (deletingFile; as file) {
+<div class="overlay" (click)="!deleting && (deletingFile = undefined)"></div>
+<div class="modal d-block" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title fs-5" id="delete-title">Удалить аудиофайл?</h2>
+      <button type="button" class="btn-close" aria-label="Закрыть" [disabled]="deleting" (click)="deletingFile = undefined"></button></div>
+    <div class="modal-body"><p>Файл «{{ file.fileName }}» будет удалён из хранилища. Это действие нельзя отменить.</p>
+      @if (deleteError) { <div class="alert alert-danger" role="alert">{{ deleteError }}</div> }</div>
+    <div class="modal-footer"><button type="button" class="btn btn-light" [disabled]="deleting" (click)="deletingFile = undefined">Отмена</button>
+      <button type="button" class="btn btn-danger" [disabled]="deleting" (click)="deleteFile()">{{ deleting ? 'Удаление…' : 'Удалить' }}</button></div>
+  </div></div>
+</div>
+}
+<!-- Боковая панель поверх страницы: выбор промежутка дат загрузки. -->
+@if (filtersOpen) {
+<div class="overlay" (click)="filtersOpen = false"></div>
+<aside class="filter-drawer" role="dialog" aria-modal="true" aria-labelledby="filter-title">
+  <div class="drawer-head">
+    <div>
+      <div class="eyebrow">НАСТРОЙКА ПРОСМОТРА</div>
+      <h2 id="filter-title">Фильтры</h2>
+    </div><button class="btn-close" aria-label="Закрыть" (click)="filtersOpen = false"></button>
+  </div>
+  <div class="drawer-body">
+    <div class="filter-label"><i class="bi bi-calendar3 me-2"></i>Дата загрузки</div>
+    <p>Показывать файлы, загруженные в указанный период.</p><label class="form-label" for="date-from">Начиная
+      с</label><input id="date-from" type="date" class="form-control" [(ngModel)]="draftFrom"><label
+      class="form-label mt-3" for="date-to">По</label><input id="date-to" type="date" class="form-control"
+      [(ngModel)]="draftTo">@if (draftFrom && draftTo && draftFrom > draftTo) { <div class="text-danger small mt-2">Дата
+      начала должна быть раньше даты окончания.</div> }
+  </div>
+  <div class="drawer-actions"><button class="btn btn-primary w-100" (click)="applyFilters()">Применить
+      фильтры</button><button class="btn btn-light w-100 mt-2" (click)="clearFilters()">Сбросить</button></div>
+</aside>
+}
+<!-- Всплывающая форма добавления файла или редактирования существующего. -->
+@if (modalOpen) {
+<div class="overlay" (click)="!saving && (modalOpen = false)"></div>
+<div class="modal d-block" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow">ВАША МЕДИАТЕКА</div>
+          <h2 class="modal-title" id="modal-title">{{ editing ? 'Редактировать аудио' : 'Добавить аудио' }}</h2>
+        </div><button class="btn-close" aria-label="Закрыть" [disabled]="saving" (click)="modalOpen = false"></button>
+      </div>
+      <form (ngSubmit)="save()">
+        <div class="modal-body">
+          <p class="text-muted">{{ editing ? 'Измените название или замените файл.' : 'Загрузите файл, чтобы сохранить
+            его в медиатеке.' }}</p>@if (error) { <div class="alert alert-danger" role="alert">{{ error }}</div> }<label
+            class="form-label" for="audio-name">Название</label><input id="audio-name" name="name" class="form-control"
+            [(ngModel)]="name" maxlength="200" placeholder="Название аудиофайла"><label class="form-label mt-3"
+            for="audio-file">{{ editing ? 'Заменить аудиофайл (необязательно)' : 'Аудиофайл' }}</label><input
+            id="audio-file" type="file" class="form-control" accept="audio/*" (change)="chooseFile($event)">
+          <div class="form-text">Аудиофайл до 10 МБ</div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-light" [disabled]="saving"
+            (click)="modalOpen = false">Отмена</button><button type="submit" class="btn btn-primary"
+            [disabled]="saving">{{ saving ? 'Сохранение…' : editing ? 'Сохранить изменения' : 'Добавить файл'
+            }}</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+}
